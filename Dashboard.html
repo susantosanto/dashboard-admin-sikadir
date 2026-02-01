@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIKADIR - Admin Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-primary: #020617;
+            /* Very dark indigo, almost black */
+            --bg-secondary: #0f172a;
+            /* Old primary, now for cards */
+            --bg-surface: #1e293b;
+            /* Old secondary, for interactive surfaces */
+            --bg-glass: rgba(15, 23, 42, 0.6);
+            /* Darker glass effect */
+            --border-color: rgba(59, 130, 246, 0.15);
+            /* Softer blue border */
+            --text-primary: #f8fafc;
+            /* Light text */
+            --text-secondary: #94a3b8;
+            /* Dimmer text */
+            --accent-primary: #3b82f6;
+            /* Bright blue */
+            --accent-secondary: #1e3a8a;
+            /* Darker blue */
+            --accent-glow: rgba(59, 130, 246, 0.25);
+            /* Slightly dimmer glow */
+            --font-main: 'Outfit', sans-serif;
+            --font-alt: 'Inter', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+        }
+
+        body {
+            font-family: var(--font-alt);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+            /* Needed for the pseudo-element */
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50vh;
+            background: radial-gradient(circle at 50% 0, rgba(59, 130, 246, 0.15), transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg-secondary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-primary);
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .sidebar-logo-container {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(145deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px -5px var(--accent-glow);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            flex-shrink: 0;
+        }
+
+        .sidebar-header:hover .sidebar-logo-container {
+            transform: rotate(10deg) scale(1.1);
+        }
+
+        .sidebar-logo-container i {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .sidebar-title {
+            font-family: var(--font-main);
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.1rem;
+        }
+
+        .sidebar-subtitle {
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            background: linear-gradient(90deg, var(--text-secondary), #dbeafe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+            opacity: 0.9;
+        }
+
+        .sidebar-title span {
+            color: var(--accent-primary);
+        }
+
+        .nav-menu {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.9rem 1.2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+            background-color: var(--accent-glow);
+        }
+
+        .nav-link.active {
+            color: #fff;
+            background: linear-gradient(90deg, var(--accent-secondary), var(--accent-primary));
+            box-shadow: 0 8px 20px -5px var(--accent-glow);
+        }
+
+        .sidebar-footer {
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.5rem;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-family: var(--font-main);
+        }
+
+        .user-info h4 {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .user-info p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex-grow: 1;
+            padding: 2.5rem 3rem;
+            overflow-y: auto;
+            position: relative;
+            z-index: 1;
+            /* Ensure content is above the body's pseudo-element */
+        }
+
+        main header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        main header h1 {
+            font-family: var(--font-main);
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .action-btn {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            height: 44px;
+            width: 44px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: var(--accent-primary);
+            border-color: var(--accent-secondary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* GENERAL-PURPOSE UI COMPONENTS */
+        .primary-btn {
+            background: linear-gradient(90deg, var(--accent-secondary), var(--accent-primary));
+            border: none;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px -5px var(--accent-glow);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px -5px var(--accent-glow);
+        }
+
+        .secondary-btn {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .secondary-btn:hover {
+            background-color: var(--bg-surface);
+            border-color: var(--accent-primary);
+        }
+
+        .table-container {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .table-toolbar {
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table-toolbar h3 {
+            font-family: var(--font-main);
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 1rem 1.5rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        th {
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr {
+            transition: background-color 0.2s ease;
+        }
+
+        tbody tr.clickable-row:hover {
+            background-color: rgba(59, 130, 246, 0.05);
+            cursor: pointer;
+        }
+
+        .school-name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .spreadsheet-id {
+            font-family: monospace;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .status-pill {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-pill::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .status-active {
+            background: rgba(74, 222, 128, 0.1);
+            color: #4ade80;
+        }
+
+        .status-active::before {
+            background-color: #4ade80;
+        }
+
+        .status-suspended {
+            background: rgba(251, 146, 60, 0.1);
+            color: #fb923c;
+        }
+
+        .status-suspended::before {
+            background-color: #fb923c;
+        }
+
+        .table-actions button {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin: 0 5px;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .table-actions button:hover {
+            color: var(--accent-primary);
+            background: var(--accent-glow);
+        }
+
+        .placeholder-text {
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            text-align: center;
+        }
+
+        .placeholder-text i {
+            font-size: 3rem;
+            color: var(--accent-primary);
+            opacity: 0.4;
+        }
+
+        /* SCHOOL MANAGEMENT BLUEPRINT */
+        .management-blueprint {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-primary);
+            padding: 2.5rem 3rem;
+            z-index: 50;
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+        }
+
+        .management-blueprint.visible {
+            transform: translateX(0);
+        }
+
+        .blueprint-header {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .blueprint-title h2 {
+            font-family: var(--font-main);
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .blueprint-title p {
+            color: var(--text-secondary);
+            font-family: monospace;
+        }
+
+        .blueprint-nav {
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+
+        .blueprint-nav-link {
+            padding: 0.8rem 1.2rem;
+            border-bottom: 3px solid transparent;
+            color: var(--text-secondary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .blueprint-nav-link:hover {
+            color: var(--text-primary);
+        }
+
+        .blueprint-nav-link.active {
+            color: var(--accent-primary);
+            border-bottom-color: var(--accent-primary);
+        }
+
+        .blueprint-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .blueprint-content.active {
+            display: block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="sidebar">
+        <!-- Sidebar content remains the same -->
+        <div class="sidebar-header">
+            <div class="sidebar-logo-container">
+                <i class="fa-solid fa-table-cells-large"></i>
+            </div>
+            <div>
+                <h2 class="sidebar-title">SIKA<span>DIR</span></h2>
+                <p class="sidebar-subtitle">Management Console</p>
+            </div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item"><a href="#dashboard" class="nav-link active"><i
+                        class="fa-solid fa-grip"></i><span>Dashboard</span></a></li>
+            <li class="nav-item"><a href="#schools" class="nav-link"><i
+                        class="fa-solid fa-school"></i><span>Sekolah</span></a></li>
+            <li class="nav-item"><a href="#monitoring" class="nav-link"><i
+                        class="fa-solid fa-chart-line"></i><span>Monitoring</span></a></li>
+            <li class="nav-item"><a href="#analytics" class="nav-link"><i
+                        class="fa-solid fa-chart-pie"></i><span>Analytics</span></a></li>
+            <li class="nav-item"><a href="#settings" class="nav-link"><i
+                        class="fa-solid fa-gear"></i><span>Pengaturan</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">D</div>
+                <div class="user-info">
+                    <h4>Developer</h4>
+                    <p>Admin Utama</p>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header>
+            <h1 id="main-title">Dashboard</h1>
+            <div class="header-actions">
+                <button class="action-btn" title="Notifications"><i class="fa-solid fa-bell"></i></button>
+                <button class="action-btn" title="Logout"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+            </div>
+        </header>
+
+        <!-- Main content sections -->
+        <section id="dashboard" class="content-section active">
+            <!-- Dashboard Header -->
+            <div style="margin-bottom: 2rem;">
+                <h2 style="font-family: var(--font-main); font-size: 1.5rem; font-weight: 600; margin-bottom: 0.25rem;">
+                    Manajemen Kontrol Aplikasi SIKADIR</h2>
+                <p style="color: var(--text-secondary); font-size: 1rem;">Pusat kendali dan monitoring untuk aplikasi
+                    absensi SIKADIR.</p>
+            </div>
+
+            <!-- Stats Card Grid -->
+            <div class="stats-grid-container">
+
+                <!-- Global Stats -->
+                <div class="stat-card large-span">
+                    <div class="card-header">
+                        <i class="fa-solid fa-globe"></i>
+                        <h3>Statistik Global</h3>
+                    </div>
+                    <div class="card-content-grid">
+                        <div class="mini-stat">
+                            <span class="mini-stat-value">10</span>
+                            <span class="mini-stat-label">Total Sekolah</span>
+                        </div>
+                        <div class="mini-stat">
+                            <span class="mini-stat-value">248</span>
+                            <span class="mini-stat-label">Total Guru</span>
+                        </div>
+                        <div class="mini-stat">
+                            <span class="mini-stat-value">~75ms</span>
+                            <span class="mini-stat-label">API Latency</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Today's Attendance -->
+                <div class="stat-card">
+                    <div class="card-header">
+                        <i class="fa-solid fa-check-circle" style="color: #4ade80;"></i>
+                        <h3>Hadir</h3>
+                    </div>
+                    <div class="card-content">
+                        <span class="main-stat-value">195</span>
+                        <span class="stat-change positive">+5% vs kemarin</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="card-header">
+                        <i class="fa-solid fa-pills" style="color: #fb923c;"></i>
+                        <h3>Sakit</h3>
+                    </div>
+                    <div class="card-content">
+                        <span class="main-stat-value">8</span>
+                        <span class="stat-change neutral">Sama seperti kemarin</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="card-header">
+                        <i class="fa-solid fa-file-alt" style="color: #60a5fa;"></i>
+                        <h3>Izin</h3>
+                    </div>
+                    <div class="card-content">
+                        <span class="main-stat-value">12</span>
+                        <span class="stat-change positive">+2% vs kemarin</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="card-header">
+                        <i class="fa-solid fa-times-circle" style="color: #f87171;"></i>
+                        <h3>Alpa</h3>
+                    </div>
+                    <div class="card-content">
+                        <span class="main-stat-value">33</span>
+                        <span class="stat-change negative">-10% vs kemarin</span>
+                    </div>
+                </div>
+
+                <!-- System Monitoring -->
+                <div class="stat-card medium-span">
+                    <div class="card-header">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <h3>Monitoring Sistem</h3>
+                    </div>
+                    <div class="card-content">
+                        <ul class="monitoring-list">
+                            <li><i class="fa-solid fa-database"></i> <span>2 Sekolah mendekati batas sel
+                                    spreadsheet.</span> <a href="#">Lihat</a></li>
+                            <li><i class="fa-solid fa-server"></i> <span>API `doPost` mengalami lonjakan latensi pada
+                                    jam 07:00.</span> <a href="#">Investigasi</a></li>
+                            <li><i class="fa-solid fa-triangle-exclamation"></i> <span>Error otentikasi meningkat dari
+                                    SDN Contoh.</span> <a href="#">Detail</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="stat-card medium-span">
+                    <div class="card-header">
+                        <i class="fa-solid fa-history"></i>
+                        <h3>Aktivitas Terbaru</h3>
+                    </div>
+                    <div class="card-content">
+                        <ul class="monitoring-list">
+                            <li><i class="fa-solid fa-right-to-bracket"></i> <span><b>Susanto (SDN Pasirhalang)</b> baru
+                                    saja Check-in.</span></li>
+                            <li><i class="fa-solid fa-file-signature"></i> <span>Pengajuan Izin dari <b>Dadan (SDN
+                                        Cigentur)</b> menunggu approval.</span></li>
+                            <li><i class="fa-solid fa-school-circle-check"></i> <span>Pendaftaran Sekolah baru <b>"SDN 2
+                                        Cisomang"</b> berhasil ditambahkan.</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <style>
+            .stats-grid-container {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 1.5rem;
+            }
+
+            .stat-card {
+                background: var(--bg-surface);
+                border: 1px solid var(--border-color);
+                border-radius: 16px;
+                padding: 1.5rem;
+                transition: all 0.3s ease;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+                background: var(--bg-secondary);
+                border-color: rgba(59, 130, 246, 0.3);
+            }
+
+            .stat-card::before {
+                content: '';
+                position: absolute;
+                top: -50%;
+                left: -50%;
+                width: 200%;
+                height: 200%;
+                background: radial-gradient(circle, rgba(59, 130, 246, 0.05), transparent 30%);
+                animation: rotate 10s linear infinite;
+                opacity: 0;
+                transition: opacity 0.5s ease;
+            }
+
+            .stat-card:hover::before {
+                opacity: 1;
+            }
+
+            @keyframes rotate {
+                from {
+                    transform: rotate(0deg);
+                }
+
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+
+            .large-span {
+                grid-column: span 4;
+            }
+
+            .medium-span {
+                grid-column: span 2;
+            }
+
+            .card-header {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .card-header i {
+                font-size: 1.2rem;
+                color: var(--accent-primary);
+            }
+
+            .card-header h3 {
+                font-family: var(--font-main);
+                font-size: 1.1rem;
+                font-weight: 600;
+                color: var(--text-secondary);
+            }
+
+            .card-content {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .main-stat-value {
+                font-family: var(--font-main);
+                font-size: 3rem;
+                font-weight: 700;
+                color: var(--text-primary);
+                line-height: 1;
+            }
+
+            .stat-change {
+                font-size: 0.9rem;
+                font-weight: 600;
+                margin-top: 0.5rem;
+            }
+
+            .stat-change.positive {
+                color: #4ade80;
+            }
+
+            .stat-change.negative {
+                color: #f87171;
+            }
+
+            .stat-change.neutral {
+                color: var(--text-secondary);
+            }
+
+            /* For large card */
+            .card-content-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1rem;
+                width: 100%;
+            }
+
+            .mini-stat {
+                display: flex;
+                flex-direction: column;
+                padding: 1rem;
+                background: var(--bg-primary);
+                border-radius: 12px;
+                border: 1px solid var(--border-color);
+            }
+
+            .mini-stat-value {
+                font-family: var(--font-main);
+                font-size: 2rem;
+                font-weight: 600;
+                color: var(--text-primary);
+            }
+
+            .mini-stat-label {
+                font-size: 0.9rem;
+                color: var(--text-secondary);
+                font-weight: 500;
+            }
+
+            /* For list cards */
+            .monitoring-list {
+                list-style: none;
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .monitoring-list li {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                color: var(--text-secondary);
+                font-size: 0.9rem;
+            }
+
+            .monitoring-list li i {
+                width: 16px;
+                text-align: center;
+                color: var(--accent-primary);
+            }
+
+            .monitoring-list li a {
+                color: var(--accent-primary);
+                text-decoration: none;
+                font-weight: 600;
+                margin-left: auto;
+                transition: color 0.2s;
+            }
+
+            .monitoring-list li a:hover {
+                color: white;
+            }
+
+            @media (max-width: 1200px) {
+                .large-span {
+                    grid-column: span 4;
+                }
+
+                .medium-span {
+                    grid-column: span 2;
+                }
+            }
+
+            @media (max-width: 992px) {
+                .stats-grid-container {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+
+                .large-span,
+                .medium-span {
+                    grid-column: span 2;
+                }
+            }
+
+            @media (max-width: 768px) {
+                .stats-grid-container {
+                    grid-template-columns: 1fr;
+                }
+
+                .large-span,
+                .medium-span {
+                    grid-column: span 1;
+                }
+
+                main {
+                    padding: 1.5rem;
+                }
+            }
+        </style>
+
+
+        <section id="schools" class="content-section">
+            <div class="table-container">
+                <div class="table-toolbar">
+                    <h3>Manajemen Sekolah</h3>
+                    <button class="primary-btn"><i class="fa-solid fa-plus"></i> Tambah Sekolah</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>NPSN</th>
+                            <th>Nama Sekolah</th>
+                            <th>Spreadsheet ID</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="clickable-row" data-npsn="20205293" data-nama="SDN Pasirhalang">
+                            <td><span class="school-name">20205293</span></td>
+                            <td>SDN Pasirhalang</td>
+                            <td><span class="spreadsheet-id">1-elR-0kx...hMIlFwk</span></td>
+                            <td><span class="status-pill status-active">Aktif</span></td>
+                        </tr>
+                        <tr class="clickable-row" data-npsn="20206262" data-nama="SDN 3 Rajamandala">
+                            <td><span class="school-name">20206262</span></td>
+                            <td>SDN Cigentur</td>
+                            <td><span class="spreadsheet-id">1hVDa2Cg...OfSjPtRI</span></td>
+                            <td><span class="status-pill status-active">Aktif</span></td>
+                        </tr>
+                        <tr class="clickable-row" data-npsn="20201234" data-nama="SDN Contoh Nonaktif">
+                            <td><span class="school-name">20201234</span></td>
+                            <td>SDN Contoh Nonaktif</td>
+                            <td><span class="spreadsheet-id">1_yiNxac...TYvdd6rc</span></td>
+                            <td><span class="status-pill status-suspended">Ditangguhkan</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="monitoring" class="content-section">
+            <div class="page-intro">
+                <h2>Monitoring Sistem Live</h2>
+                <p>Lihat kesehatan dan performa aplikasi SIKADIR secara real-time.</p>
+            </div>
+
+            <!-- Overall Status -->
+            <div class="status-banner">
+                <i class="fa-solid fa-check-circle"></i>
+                <span>Semua Sistem Beroperasi Normal</span>
+            </div>
+
+            <div class="monitoring-grid">
+                <!-- API Response Time -->
+                <div class="blueprint-card">
+                    <div class="card-header">
+                        <i class="fa-solid fa-gauge-high"></i>
+                        <h3>Waktu Respon Server</h3>
+                    </div>
+                    <div class="card-content">
+                        <p class="card-subtitle">Waktu rata-rata yang dibutuhkan server untuk merespon permintaan dari
+                            aplikasi pengguna.</p>
+                        <div class="live-chart-placeholder">
+                            <svg viewBox="0 0 300 100" preserveAspectRatio="none">
+                                <path
+                                    d="M0,70 C30,50 60,80 90,60 C120,40 150,90 180,70 C210,50 240,80 270,60 C300,40 300,40 300,40"
+                                    stroke="var(--accent-primary)" fill="none" stroke-width="2" />
+                                <path
+                                    d="M0,70 C30,50 60,80 90,60 C120,40 150,90 180,70 C210,50 240,80 270,60 C300,40 300,100 0,100 Z"
+                                    fill="var(--accent-glow)" />
+                            </svg>
+                            <div class="live-indicator">
+                                <span class="live-dot"></span>
+                                <span>NORMAL</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Database Health -->
+                <div class="blueprint-card">
+                    <div class="card-header">
+                        <i class="fa-solid fa-database"></i>
+                        <h3>Kapasitas Database</h3>
+                    </div>
+                    <div class="card-content">
+                        <p class="card-subtitle">Kapasitas penyimpanan data absensi untuk setiap sekolah. Perlu
+                            diperhatikan jika sudah mendekati penuh.</p>
+                        <div class="progress-list">
+                            <div class="progress-item">
+                                <span class="progress-label">SDN 2 Rajamandalawetan</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 75%; background-color: #fb923c;"></div>
+                                </div>
+                                <span class="progress-value">75%</span>
+                            </div>
+                            <div class="progress-item">
+                                <span class="progress-label">SDN 3 Rajamandalawetam</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 40%;"></div>
+                                </div>
+                                <span class="progress-value">40%</span>
+                            </div>
+                            <div class="progress-item">
+                                <span class="progress-label">SDN Contoh Penuh</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 95%; background-color: #f87171;"></div>
+                                </div>
+                                <span class="progress-value">95%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Error Log -->
+            <div class="blueprint-card full-width-card" style="margin-top: 1.5rem;">
+                <div class="card-header">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <h3>Log Masalah & Error</h3>
+                </div>
+                <div class="card-content">
+                    <p class="card-subtitle">Daftar masalah yang terjadi di aplikasi. Error teknis sudah diterjemahkan
+                        agar mudah dimengerti.</p>
+                    <ul class="error-log-list">
+                        <li>
+                            <i class="fa-solid fa-wifi-slash"></i>
+                            <div>
+                                <strong>Koneksi Gagal</strong><span> - Terjadi pada <strong>SDN
+                                        Girimukti</strong></span>
+                            </div>
+                            <time>3 menit lalu</time>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-user-lock"></i>
+                            <div>
+                                <strong>Gagal Login</strong><span> - Pengguna dari <strong>SDN Pasirhalang</strong>
+                                    salah memasukkan password.</span>
+                            </div>
+                            <time>15 menit lalu</time>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-clock"></i>
+                            <div>
+                                <strong>Server Lambat</strong><span> - Waktu proses absensi lebih dari 5 detik di
+                                    <strong>SDN 3 Rajamandala</strong>.</span>
+                            </div>
+                            <time>1 jam lalu</time>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+        </section>
+        <section id="analytics" class="content-section">
+            <div class="page-intro">
+                <h2>Analitik Penggunaan</h2>
+                <p>Pahami bagaimana aplikasi SIKADIR digunakan oleh para guru di semua sekolah.</p>
+            </div>
+            <div class="analytics-grid">
+                <div class="blueprint-card span-2">
+                    <div class="card-header">
+                        <i class="fa-solid fa-chart-bar"></i>
+                        <h3>Waktu Absen Tersibuk (Check-In)</h3>
+                    </div>
+                    <p class="card-subtitle">Grafik ini menunjukkan jam berapa saja para guru paling banyak melakukan
+                        absensi masuk.</p>
+                    <div class="bar-chart-placeholder">
+                        <div class="bar" style="height: 30%;"><label>06:00</label></div>
+                        <div class="bar" style="height: 90%;"><label>07:00</label></div>
+                        <div class="bar" style="height: 50%;"><label>08:00</label></div>
+                        <div class="bar" style="height: 20%;"><label>09:00</label></div>
+                    </div>
+                </div>
+                <div class="blueprint-card">
+                    <div class="card-header">
+                        <i class="fa-solid fa-users"></i>
+                        <h3>Tingkat Penggunaan</h3>
+                    </div>
+                    <p class="card-subtitle">Persentase guru yang aktif menggunakan aplikasi bulan ini.</p>
+                    <div class="adoption-rate">
+                        <svg class="donut-chart" width="120" height="120" viewBox="0 0 36 36">
+                            <circle class="donut-bg" cx="18" cy="18" r="15.9155" fill="transparent" stroke-width="3">
+                            </circle>
+                            <circle class="donut-segment" cx="18" cy="18" r="15.9155" fill="transparent"
+                                stroke-width="3.5" stroke-dasharray="92 8" stroke-dashoffset="25"></circle>
+                        </svg>
+                        <div class="adoption-value">92%</div>
+                    </div>
+                    <p class="adoption-subtext">228 dari 248 guru telah aktif.</p>
+                </div>
+                <div class="blueprint-card span-3">
+                    <div class="card-header">
+                        <i class="fa-solid fa-school-flag"></i>
+                        <h3>Aktivitas per Sekolah</h3>
+                    </div>
+                    <p class="card-subtitle">Perbandingan total absensi yang tercatat di setiap sekolah selama bulan
+                        ini.</p>
+                    <div class="school-activity-list">
+                        <div class="school-item"><span>SDN 2 Rajamandalawetan</span>
+                            <div class="activity-bar">
+                                <div style="width: 95%;"></div>
+                            </div>
+                        </div>
+                        <div class="school-item"><span>SDN 3 Rajamandalawetan</span>
+                            <div class="activity-bar">
+                                <div style="width: 80%;"></div>
+                            </div>
+                        </div>
+                        <div class="school-item"><span>SDN Cigentur</span>
+                            <div class="activity-bar">
+                                <div style="width: 65%;"></div>
+                            </div>
+                        </div>
+                        <div class="school-item"><span>SDN Girimukti</span>
+                            <div class="activity-bar">
+                                <div style="width: 50%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="settings" class="content-section">
+            <div class="page-intro">
+                <h2>Pengaturan Global</h2>
+                <p>Kelola fitur dan kirim pengumuman untuk semua sekolah yang terdaftar.</p>
+            </div>
+            <div class="settings-grid">
+                <div class="blueprint-card">
+                    <div class="card-header">
+                        <i class="fa-solid fa-toggle-on"></i>
+                        <h3>Saklar Fitur (Feature Toggles)</h3>
+                    </div>
+                    <p class="card-subtitle">Nyalakan atau matikan fitur tertentu untuk semua pengguna secara instan.
+                    </p>
+                    <ul class="toggle-list">
+                        <li>
+                            <span>Absensi via Foto Selfie</span>
+                            <div class="toggle-switch active">
+                                <div></div>
+                            </div>
+                        </li>
+                        <li>
+                            <span>Validasi Jarak GPS</span>
+                            <div class="toggle-switch active">
+                                <div></div>
+                            </div>
+                        </li>
+                        <li>
+                            <span>Mode Perbaikan Sistem</span>
+                            <div class="toggle-switch">
+                                <div></div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="blueprint-card">
+                    <div class="card-header">
+                        <i class="fa-solid fa-bullhorn"></i>
+                        <h3>Sistem Pengumuman</h3>
+                    </div>
+                    <p class="card-subtitle">Kirim pesan atau pengumuman yang akan muncul di aplikasi semua guru.</p>
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <textarea class="form-input" rows="3" placeholder="Tulis pengumuman di sini..."></textarea>
+                    </div>
+                    <button class="primary-btn" style="width: 100%; margin-top: 1rem; justify-content: center;"><i
+                            class="fa-solid fa-paper-plane"></i> Kirim ke Semua Guru</button>
+                </div>
+            </div>
+        </section>
+
+        <style>
+            .page-intro {
+                margin-bottom: 2rem;
+            }
+
+            .page-intro h2 {
+                font-family: var(--font-main);
+                font-weight: 600;
+                font-size: 1.75rem;
+                margin-bottom: 0.25rem;
+            }
+
+            .page-intro p {
+                color: var(--text-secondary);
+                font-size: 1rem;
+            }
+
+            .blueprint-card {
+                background: var(--bg-surface);
+                border: 1px solid var(--border-color);
+                border-radius: 16px;
+                padding: 1.5rem;
+                transition: all 0.3s ease;
+            }
+
+            .card-subtitle {
+                color: var(--text-secondary);
+                font-size: 0.9rem;
+                margin-top: -1rem;
+                margin-bottom: 1.5rem;
+                line-height: 1.5;
+            }
+
+            .full-width-card {
+                grid-column: 1 / -1;
+            }
+
+            /* --- Monitoring --- */
+            .status-banner {
+                background: rgba(74, 222, 128, 0.1);
+                color: #4ade80;
+                border: 1px solid rgba(74, 222, 128, 0.2);
+                border-radius: 16px;
+                padding: 1.5rem;
+                margin-bottom: 1.5rem;
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                font-size: 1.25rem;
+                font-weight: 600;
+                font-family: var(--font-main);
+            }
+
+            .status-banner i {
+                font-size: 1.5rem;
+            }
+
+            .monitoring-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 1.5rem;
+            }
+
+            .live-chart-placeholder {
+                position: relative;
+                height: 100px;
+            }
+
+            .live-indicator {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                font-weight: 700;
+                font-size: 0.8rem;
+                color: var(--text-secondary);
+                letter-spacing: 1px;
+                position: absolute;
+                top: 0;
+                right: 0;
+            }
+
+            .live-dot {
+                width: 10px;
+                height: 10px;
+                background: #4ade80;
+                border-radius: 50%;
+                box-shadow: 0 0 8px #4ade80;
+                animation: pulse 1.5s infinite;
+            }
+
+            @keyframes pulse {
+
+                0%,
+                100% {
+                    opacity: 1;
+                }
+
+                50% {
+                    opacity: 0.5;
+                }
+            }
+
+            .progress-list {
+                display: flex;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .progress-item {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+            }
+
+            .progress-label {
+                flex-basis: 150px;
+                font-weight: 500;
+                color: var(--text-primary);
+                font-size: 0.9rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .progress-bar {
+                flex-grow: 1;
+                height: 12px;
+                background: var(--bg-primary);
+                border-radius: 6px;
+                overflow: hidden;
+            }
+
+            .progress-fill {
+                height: 100%;
+                background: var(--accent-primary);
+                border-radius: 6px;
+            }
+
+            .progress-value {
+                font-weight: 700;
+                font-size: 0.9rem;
+                color: var(--text-secondary);
+            }
+
+            .error-log-list {
+                list-style: none;
+                display: flex;
+                flex-direction: column;
+                gap: 1.25rem;
+            }
+
+            .error-log-list li {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+            }
+
+            .error-log-list li i {
+                font-size: 1.2rem;
+                color: #fb923c;
+            }
+
+            .error-log-list li div {
+                flex-grow: 1;
+            }
+
+            .error-log-list li strong {
+                color: var(--text-primary);
+            }
+
+            .error-log-list li span {
+                color: var(--text-secondary);
+            }
+
+            .error-log-list li time {
+                font-size: 0.8rem;
+                color: var(--text-secondary);
+            }
+
+            /* --- Analytics --- */
+            .analytics-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1.5rem;
+            }
+
+            .span-2 {
+                grid-column: span 2;
+            }
+
+            .span-3 {
+                grid-column: span 3;
+            }
+
+            .bar-chart-placeholder {
+                display: flex;
+                justify-content: space-around;
+                align-items: flex-end;
+                height: 150px;
+                padding-top: 1rem;
+            }
+
+            .bar {
+                width: 15%;
+                background: var(--accent-primary);
+                border-radius: 8px 8px 0 0;
+                position: relative;
+            }
+
+            .bar:hover {
+                background: #60a5fa;
+            }
+
+            .bar label {
+                position: absolute;
+                bottom: -20px;
+                left: 50%;
+                transform: translateX(-50%);
+                font-size: 0.8rem;
+                color: var(--text-secondary);
+            }
+
+            .adoption-rate {
+                position: relative;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                margin: 1rem 0;
+            }
+
+            .donut-chart .donut-bg {
+                stroke: var(--bg-primary);
+            }
+
+            .donut-chart .donut-segment {
+                stroke: var(--accent-primary);
+                stroke-linecap: round;
+            }
+
+            .adoption-value {
+                position: absolute;
+                font-family: var(--font-main);
+                font-size: 2rem;
+                font-weight: 700;
+            }
+
+            .adoption-subtext {
+                text-align: center;
+                color: var(--text-secondary);
+                font-size: 0.9rem;
+            }
+
+            .school-activity-list {
+                display: flex;
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+
+            .school-item {
+                display: grid;
+                grid-template-columns: 150px 1fr;
+                align-items: center;
+                gap: 1rem;
+                font-size: 0.9rem;
+                font-weight: 500;
+            }
+
+            .activity-bar {
+                width: 100%;
+                height: 20px;
+                background: var(--bg-primary);
+                border-radius: 4px;
+            }
+
+            .activity-bar div {
+                height: 100%;
+                background: linear-gradient(90deg, var(--accent-secondary), var(--accent-primary));
+                border-radius: 4px;
+            }
+
+            /* --- Settings --- */
+            .settings-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+                gap: 1.5rem;
+            }
+
+            .toggle-list {
+                list-style: none;
+                display: flex;
+                flex-direction: column;
+                gap: 1.5rem;
+                margin-top: 1.5rem;
+            }
+
+            .toggle-list li {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                font-weight: 500;
+                font-size: 1rem;
+            }
+
+            .toggle-switch {
+                width: 44px;
+                height: 24px;
+                background: var(--bg-primary);
+                border-radius: 12px;
+                cursor: pointer;
+                position: relative;
+            }
+
+            .toggle-switch div {
+                width: 18px;
+                height: 18px;
+                background: white;
+                border-radius: 50%;
+                position: absolute;
+                top: 3px;
+                left: 4px;
+                transition: all 0.3s ease;
+            }
+
+            .toggle-switch.active {
+                background: var(--accent-primary);
+            }
+
+            .toggle-switch.active div {
+                left: 22px;
+            }
+
+            .form-input {
+                width: 100%;
+                background: var(--bg-primary);
+                border: 1px solid var(--border-color);
+                color: var(--text-primary);
+                padding: 12px;
+                border-radius: 8px;
+                font-size: 1rem;
+                resize: vertical;
+            }
+
+            .form-input:focus {
+                outline: none;
+                border-color: var(--accent-primary);
+            }
+
+            @media (max-width: 1200px) {
+
+                .monitoring-grid,
+                .analytics-grid {
+                    grid-template-columns: 1fr;
+                }
+
+                .span-2,
+                .span-3 {
+                    grid-column: span 1;
+                }
+            }
+        </style>
+
+
+        <!-- SCHOOL MANAGEMENT BLUEPRINT (HIDDEN BY DEFAULT) -->
+        <div id="school-management-blueprint" class="management-blueprint">
+            <div class="blueprint-header">
+                <button id="back-to-schools-btn" class="secondary-btn"><i class="fa-solid fa-arrow-left"></i>
+                    Kembali</button>
+                <div class="blueprint-title">
+                    <h2 id="blueprint-school-name">Nama Sekolah</h2>
+                    <p id="blueprint-school-npsn">NPSN: 00000000</p>
+                </div>
+            </div>
+
+            <nav class="blueprint-nav">
+                <a class="blueprint-nav-link active" data-target="blueprint-config">Konfigurasi</a>
+                <a class="blueprint-nav-link" data-target="blueprint-teachers">Manajemen Guru</a>
+                <a class="blueprint-nav-link" data-target="blueprint-health">Kesehatan Sistem</a>
+                <a class="blueprint-nav-link" data-target="blueprint-security">Keamanan</a>
+            </nav>
+
+            <div id="blueprint-config" class="blueprint-content active">
+                <h3>Editor Konfigurasi Remote</h3>
+                <p class="text-secondary" style="margin-bottom: 1.5rem;">Ubah pengaturan untuk sekolah ini. Perubahan
+                    akan langsung diterapkan.</p>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="config-lat">Latitude Kantor</label>
+                        <input type="text" id="config-lat" placeholder="-6.8722...">
+                    </div>
+                    <div class="form-group">
+                        <label for="config-lon">Longitude Kantor</label>
+                        <input type="text" id="config-lon" placeholder="107.570...">
+                    </div>
+                    <div class="form-group">
+                        <label for="config-radius">Radius Toleransi (meter)</label>
+                        <input type="number" id="config-radius" placeholder="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="config-timezone">Zona Waktu</label>
+                        <input type="text" id="config-timezone" placeholder="Asia/Jakarta">
+                    </div>
+                </div>
+                <button class="primary-btn" style="margin-top: 1.5rem;"><i class="fa-solid fa-save"></i> Simpan
+                    Konfigurasi</button>
+            </div>
+
+            <div id="blueprint-teachers" class="blueprint-content">
+                <div class="table-container">
+                    <div class="table-toolbar">
+                        <h3>Manajemen Data Guru</h3>
+                        <button class="primary-btn"><i class="fa-solid fa-user-plus"></i> Tambah Guru</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nama</th>
+                                <th>NIP</th>
+                                <th>Device ID</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Budi Santoso</td>
+                                <td>1985...001</td>
+                                <td>dev-xyz-123</td>
+                                <td class="table-actions">
+                                    <button title="Edit"><i class="fa-solid fa-pencil"></i></button>
+                                    <button title="Reset Device"><i
+                                            class="fa-solid fa-mobile-screen-button"></i></button>
+                                    <button title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Siti Aminah</td>
+                                <td>1990...002</td>
+                                <td>dev-abc-456</td>
+                                <td class="table-actions">
+                                    <button title="Edit"><i class="fa-solid fa-pencil"></i></button>
+                                    <button title="Reset Device"><i
+                                            class="fa-solid fa-mobile-screen-button"></i></button>
+                                    <button title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="blueprint-health" class="blueprint-content">
+                <div class="placeholder-text"><i class="fa-solid fa-heart-pulse"></i><span>Blueprint untuk Laporan
+                        Kesehatan Spreadsheet & Performa</span></div>
+            </div>
+
+            <div id="blueprint-security" class="blueprint-content">
+                <div class="placeholder-text"><i class="fa-solid fa-shield-halved"></i><span>Blueprint untuk Log Audit &
+                        Manajemen Akses Admin</span></div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Main Navigation ---
+            const navLinks = document.querySelectorAll('.nav-link');
+            const contentSections = document.querySelectorAll('.content-section');
+            const mainTitle = document.getElementById('main-title');
+
+            function setActiveLinkAndSection(targetId) {
+                // Update nav links
+                navLinks.forEach(l => l.classList.remove('active'));
+                const activeLink = document.querySelector(`.nav-link[href="${targetId}"]`);
+                if (activeLink) {
+                    activeLink.classList.add('active');
+                    mainTitle.textContent = activeLink.querySelector('span').textContent;
+                }
+
+                // Update content sections
+                contentSections.forEach(s => s.classList.remove('active'));
+                const activeSection = document.querySelector(targetId);
+                if (activeSection) activeSection.classList.add('active');
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('href');
+                    setActiveLinkAndSection(targetId);
+                });
+            });
+
+            // Set initial state
+            setActiveLinkAndSection('#dashboard');
+
+            // --- School Management Blueprint Logic ---
+            const schoolRows = document.querySelectorAll('.clickable-row');
+            const blueprintContainer = document.getElementById('school-management-blueprint');
+            const blueprintSchoolName = document.getElementById('blueprint-school-name');
+            const blueprintSchoolNpsn = document.getElementById('blueprint-school-npsn');
+            const backToSchoolsBtn = document.getElementById('back-to-schools-btn');
+
+            schoolRows.forEach(row => {
+                row.addEventListener('click', () => {
+                    const npsn = row.dataset.npsn;
+                    const nama = row.dataset.nama;
+
+                    // Populate blueprint with data
+                    blueprintSchoolName.textContent = nama;
+                    blueprintSchoolNpsn.textContent = `NPSN: ${npsn}`;
+
+                    // Show blueprint
+                    blueprintContainer.classList.add('visible');
+                });
+            });
+
+            backToSchoolsBtn.addEventListener('click', () => {
+                blueprintContainer.classList.remove('visible');
+            });
+
+            // --- Blueprint Internal Tab Navigation ---
+            const blueprintNavLinks = document.querySelectorAll('.blueprint-nav-link');
+            const blueprintContents = document.querySelectorAll('.blueprint-content');
+
+            blueprintNavLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    const targetId = link.dataset.target;
+
+                    // Update nav links
+                    blueprintNavLinks.forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+
+                    // Update content sections
+                    blueprintContents.forEach(c => c.classList.remove('active'));
+                    document.getElementById(targetId).classList.add('active');
+                });
+            });
+            // Set initial blueprint tab
+            document.querySelector('.blueprint-nav-link[data-target="blueprint-config"]').click();
+        });
+    </script>
+</body>
+
+</html>

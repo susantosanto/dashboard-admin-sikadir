@@ -1,0 +1,14 @@
+{
+  "devDependencies": {
+    "@types/google-apps-script": "^2.0.8",
+    "typescript": "^5.9.3"
+  },
+  "scripts": {
+    "login": "clasp login",
+    "clone": "clasp clone",
+    "pull": "clasp pull",
+    "push": "clasp push",
+    "open": "clasp open",
+    "watch": "clasp push --watch"
+  }
+}
